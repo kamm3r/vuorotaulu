@@ -1,6 +1,7 @@
 // Selaintarkistukset: käy demon läpi headless-Chromiumissa Chrome DevTools Protocolin kautta.
 // Käyttö: npm run e2e   (rakentaa dist/:n, käynnistää vite preview'n ja ajaa tarkistukset)
 // Chromiumin polun voi antaa ympäristömuuttujalla CHROME. Kuvakaappaukset: SHOTS=kansio.
+// Julkaistun version tarkistus: URL=https://kamm3r.github.io/vuorotaulu/ node e2e/check.mjs
 import { spawn } from "node:child_process";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -34,7 +35,7 @@ for (let i = 0; i < 50; i++) {
 }
 for (let i = 0; i < 50; i++) {
   try {
-    if ((await fetch(`http://127.0.0.1:${PORT}/`)).ok) break;
+    if ((await fetch(`${process.env.URL ?? `http://127.0.0.1:${PORT}/`}`)).ok) break;
   } catch {
     await wait(200);
   }
@@ -72,7 +73,7 @@ const check = (name, cond) => {
 const viewport = (width, height) => send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 800 });
 
 await send("Page.enable");
-await send("Page.navigate", { url: `http://127.0.0.1:${PORT}/` });
+await send("Page.navigate", { url: `${process.env.URL ?? `http://127.0.0.1:${PORT}/`}` });
 await wait(1200);
 
 const segs = () => ev(`[...document.querySelectorAll(".lane .blk")].map(b=>b.title).sort().join("|")`);
