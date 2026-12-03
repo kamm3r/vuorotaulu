@@ -41,7 +41,7 @@ body {
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
 }
-.ticket-time, .hour, .log-time { font-variant-numeric: tabular-nums; }
+.hour { font-variant-numeric: tabular-nums; }
 
 h1, h2, p, figure, blockquote, ul, ol { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
@@ -169,21 +169,19 @@ h1 {
   min-height: 52px;
   align-content: center;
   text-align: left;
-  padding: 6px 14px 6px 22px;
+  padding: 6px 16px;
   border-radius: var(--r-md);
   border: 1.5px solid var(--line);
   background: var(--surface);
   overflow: hidden;
   line-height: 1.25;
 }
-.ticket::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 8px; }
-.ticket.is-open { cursor: pointer; transition: transform 120ms ease, border-color 120ms ease; }
-.ticket.is-open::before { background: var(--line-strong); }
-.ticket.is-selected::before { background: var(--action); }
-.ticket.is-open:hover { transform: translateY(-1px); border-color: var(--line-strong); }
-.ticket.is-selected { border-color: var(--action); box-shadow: 0 0 0 2px var(--action); }
-.ticket.is-filled { background: var(--sunk); }
-.ticket.is-filled::before { background: var(--ok); }
+.ticket.is-open { cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease; }
+.ticket.is-open:hover { border-color: var(--line-strong); }
+.ticket.is-selected,
+.ticket.is-selected:hover { border-color: var(--action); background: #eef3fd; }
+.ticket.is-selected .ticket-len { color: var(--action); }
+.ticket.is-filled { background: var(--sunk); border-style: dashed; }
 .ticket-time { font-weight: 700; }
 .ticket-site { font-size: 14px; color: var(--muted); }
 .ticket.is-open .ticket-site { font-size: 15px; font-weight: 700; color: var(--ink); }
@@ -506,8 +504,7 @@ h2 {
 
   /* Kaksi vuoroa vierekkäin: valinta näkyy ilman vierittämistä */
   .tickets { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
-  .ticket { width: 100%; height: 100%; padding: 8px 10px 8px 18px; }
-  .ticket::before { width: 6px; }
+  .ticket { width: 100%; height: 100%; padding: 8px 12px; }
   .ticket.is-open .ticket-site { font-size: 14px; }
 
   .lane {
