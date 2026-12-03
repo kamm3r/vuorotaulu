@@ -122,6 +122,7 @@ try {
   await wait(700);
   check("success toast", (await ev(`document.querySelector(".toast")?.textContent ?? ""`)).includes("Jari Koskinen"));
   check("shift now in Jari's lane", await ev(`${lane("Jari")}.textContent.includes("Rantakadun")`));
+  check("no block text cut off", await ev(`[...document.querySelectorAll(".blk")].every(b=>b.scrollHeight<=b.clientHeight+1)`));
   check("ticket filled shows chosen time", (await ev(`document.querySelector(".ticket.is-filled")?.textContent ?? ""`)).includes("17.00–21.00"));
   check("moves on to the other open shift", (await ev(`document.querySelector(".ticket.is-selected .ticket-site").textContent`)) === "Päiväkoti Tähtönen" && (await openCount()) === 1);
   await shot("success");
