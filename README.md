@@ -1,5 +1,7 @@
 # Vuorotaulu
 
+**Demo:** https://kamm3r.github.io/vuorotaulu/
+
 Pieni selainpohjainen demo siivousvuorojen sijaisjärjestelyyn. Toteutettu Reactilla ja TypeScriptillä. Kaikki data on keksittyä, eikä demolla ole yhteyksiä ulkoisiin järjestelmiin.
 
 ## Käynnistys
