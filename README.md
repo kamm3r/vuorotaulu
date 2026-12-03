@@ -31,7 +31,7 @@ Demossa esimies voi:
 
 - Avoimilla vuoroilla on vain kohde ja kesto (2,5 h ja 4 h). Kunkin siivoojan rivillä lukee, milloin hän ehtii, esim. *Mikko: Ehtii klo 19.00–23.00*. Määrää-painike määrää siivoojan juuri siihen aikaan.
 - **Muu aika:** vie hiiri siivoojan aikajanalle. Vuoron mittainen esikatselu näyttää vihreänä vapaan kohdan ja punaisena päällekkäisen. Klikkaus määrää siivoojan siihen aikaan.
-- **Ristiriita:** klikkaa Mikon rivillä klo 16–19 kirjastovuoron kohtaa. Määräys hylätään, kirjastovuoro korostuu punaisena ja aikataulu säilyy ennallaan. Ilmoituksessa on valmis painike *Määrää Mikko klo 19.00–23.00*.
+- **Ristiriita:** klikkaa Mikon rivillä klo 16–19 kirjastovuoron kohtaa. Määräys hylätään, kirjastovuoro korostuu punaisena ja aikataulu säilyy ennallaan. Ilmoituksessa on valmis painike *Määrää klo 19.00–23.00*.
 - *Aino* on sairaana, joten hänen rivillään ei ole Määrää-painiketta.
 
 ## Suunnitteluvalinnat

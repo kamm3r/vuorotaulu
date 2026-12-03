@@ -113,7 +113,7 @@ try {
   check("conflict names the blocking shift", alertText.includes("Myllypuron kirjasto") && alertText.includes("16.00–19.00") && alertText.includes("ennallaan"));
   check("schedule unchanged after conflict", (await segs()) === initial && (await openCount()) === 2);
   check("blocking block highlighted", (await ev(`[...document.querySelectorAll(".blk.is-hit")].map(b=>b.title).join("|")`)).includes("Myllypuron"));
-  check("refusal offers nearest free time", (await ev(`document.querySelector(".refusal .btn")?.textContent`)) === "Määrää Mikko klo 19.00–23.00");
+  check("refusal offers nearest free time", (await ev(`document.querySelector(".refusal .btn")?.textContent`)) === "Määrää klo 19.00–23.00");
   check("rejection not listed as a change", (await ev(`document.querySelectorAll(".log").length`)) === 0);
   await shot("conflict");
 

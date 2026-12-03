@@ -407,7 +407,7 @@ function Lane(props: {
             onClick={() => onAssign(cleaner, chosen)}
             aria-label={`Määrää ${cleaner.name}: ${describe(withStart(target, chosen))}`}
           >
-            Määrää {firstName(cleaner.name)}
+            Määrää
           </button>
         )}
       </div>
@@ -421,8 +421,13 @@ function Lane(props: {
             ennallaan.
           </span>
           {free && (
-            <button type="button" className="btn btn-primary btn-small" onClick={() => onAssign(cleaner, free)}>
-              Määrää {firstName(cleaner.name)} klo {formatRange(withStart(target, free))}
+            <button
+              type="button"
+              className="btn btn-primary btn-small"
+              onClick={() => onAssign(cleaner, free)}
+              aria-label={`Määrää ${cleaner.name}: ${describe(withStart(target, free))}`}
+            >
+              Määrää klo {formatRange(withStart(target, free))}
             </button>
           )}
         </div>
