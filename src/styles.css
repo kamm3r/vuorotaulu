@@ -27,7 +27,6 @@
 
   --gutter: clamp(16px, 4vw, 40px);
   --who: 300px;
-  --act: 150px;
 }
 
 * { box-sizing: border-box; }
@@ -210,7 +209,8 @@ h2 {
 
 .lane {
   display: grid;
-  grid-template-columns: var(--who) minmax(0, 1fr) var(--act);
+  grid-template-columns: var(--who) minmax(0, 1fr);
+  padding-right: 20px;
   align-items: center;
   border-top: 1px solid var(--line);
   min-height: 72px;
@@ -234,6 +234,29 @@ h2 {
 .who-why.is-chosen { color: var(--ok); font-weight: 600; }
 .who-why.is-clash { color: var(--clash); font-weight: 600; }
 .axis-target { display: none; }
+.axis-hint { font-size: 13px; color: var(--muted); }
+.lane-axis .who { align-self: end; padding-bottom: 6px; }
+
+/* Ehdotettu aika: pieni painike, joka määrää siihen aikaan */
+.why-btn {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  margin-top: 4px;
+  padding: 0 10px 0 7px;
+  border: 1.5px solid #b7dcc4;
+  border-radius: 999px;
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+.why-btn:hover, .lane.is-hover .why-btn { border-color: var(--ok); }
+.why-btn:hover { background: #c9e7d4; }
+.why-btn:active { transform: translateY(1px); }
 
 .status {
   display: inline-flex;
@@ -260,7 +283,6 @@ h2 {
   background-size: calc(100% / var(--hours, 18)) 100%;
 }
 .lane-axis .track { height: 34px; background: none; }
-.act { padding: 0 20px 0 12px; display: flex; justify-content: flex-end; }
 
 .hour {
   position: absolute;
@@ -466,7 +488,7 @@ h2 {
 /* ---------- Kapeat näytöt ---------- */
 
 @media (max-width: 1080px) {
-  :root { --who: 250px; --act: 140px; }
+  :root { --who: 250px; }
   .brief { grid-template-columns: 1fr; grid-template-areas: "title" "cause" "tickets"; }
   .tickets { justify-content: flex-start; margin-top: 12px; }
 }
@@ -487,19 +509,16 @@ h2 {
   .ticket.is-open .ticket-site { font-size: 14px; }
 
   .lane {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "who act" "track track";
+    grid-template-columns: 1fr;
+    grid-template-areas: "who" "track";
     padding: 12px 14px;
     row-gap: 8px;
     min-height: 0;
   }
-  .lane:not(:has(.act .btn)) { grid-template-areas: "who who" "track track"; }
   .who { grid-area: who; padding: 0; }
+  .why-btn { min-height: 44px; padding: 0 14px 0 10px; font-size: 14px; }
   .track { grid-area: track; margin: 0; height: 52px; }
-  .act { grid-area: act; padding: 0; align-self: center; }
-  .act .btn { padding: 0 14px; }
   .refusal { margin: 4px 0 0; padding: 10px 12px; }
-  .refusal .btn { width: 100%; }
 
   /* Aika-akseli ja täytettävä vuoro pysyvät näkyvissä vieritettäessä */
   .lane-axis {
@@ -513,10 +532,11 @@ h2 {
     background: var(--surface);
     border-bottom: 1px solid var(--line);
   }
-  .lane-axis .act { display: none; }
   .lane-axis .track { height: 24px; }
   .lane-axis + .lane { border-top: 0; }
   .axis-target { display: block; font-size: 13px; font-weight: 700; }
+  .axis-hint { font-size: 12px; }
+  .lane-axis .who { display: grid; padding: 0; }
   .hour { bottom: 4px; }
   .hour.is-minor { display: none; }
 

@@ -113,7 +113,8 @@ try {
   check("conflict names the blocking shift", alertText.includes("Myllypuron kirjasto") && alertText.includes("16.00–19.00") && alertText.includes("ennallaan"));
   check("schedule unchanged after conflict", (await segs()) === initial && (await openCount()) === 2);
   check("blocking block highlighted", (await ev(`[...document.querySelectorAll(".blk.is-hit")].map(b=>b.title).join("|")`)).includes("Myllypuron"));
-  check("refusal offers nearest free time", (await ev(`document.querySelector(".refusal .btn")?.textContent`)) === "Määrää klo 19.00–23.00");
+  check("row still offers its free time after refusal", (await why("Mikko")) === "Ehtii klo 19.00–23.00");
+  check("no separate assign buttons", (await ev(`document.querySelectorAll(".btn-primary").length`)) === 0);
   check("rejection not listed as a change", (await ev(`document.querySelectorAll(".log").length`)) === 0);
   await shot("conflict");
 
@@ -147,7 +148,7 @@ try {
   }
   await viewport(390, 1700);
   await wait(300);
-  check("tap targets >= 44px", await ev(`[...document.querySelectorAll(".lane .btn,.ticket.is-open")].every(b=>b.getBoundingClientRect().height>=44)`));
+  check("tap targets >= 44px", await ev(`[...document.querySelectorAll(".why-btn,.ticket.is-open")].every(b=>b.getBoundingClientRect().height>=44)`));
   await shot("mobile");
   check("mobile blocks show short times", (await ev(`${lane("Mikko")}.querySelector(".blk .narrow-only").textContent`)) === "6–10");
   check("mobile axis names the shift", (await ev(`document.querySelector(".axis-target")?.textContent`)) === "Rantakadun lääkärikeskus · 4 h");
@@ -161,24 +162,22 @@ try {
     await touch("touchEnd", p);
     await wait(250);
   };
-  await tap(await at("Mikko", 21));
-  check("tap picks a free time", (await why("Mikko")) === "Valittu klo 19.00–23.00" && (await openCount()) === 2);
+  await tap(await at("Mikko", 17));
+  check("tap on busy time is refused, schedule kept", (await ev(`document.querySelector(".refusal")?.textContent ?? ""`)).includes("16.00–19.00") && (await segs()) === initial);
+  await shot("mobile-conflict");
   await touch("touchStart", await at("Mikko", 12));
   await touch("touchMove", await at("Mikko", 14));
   await touch("touchMove", await at("Mikko", 13));
+  check("dragging shows the time before release", (await ghost()).startsWith("free") && (await openCount()) === 2);
   await touch("touchEnd", await at("Mikko", 13));
-  await wait(250);
-  check("drag moves the chosen time", (await why("Mikko")) === "Valittu klo 11.00–15.00");
-  await tap(await at("Mikko", 17));
-  check("tap on busy time warns", (await why("Mikko")) === "Päällekkäin klo 15.00–19.00" && (await segs()) === initial);
-  await click("Määrää Mikko");
   await wait(400);
-  check("mobile conflict refused, schedule kept", (await ev(`document.querySelector(".refusal")?.textContent ?? ""`)).includes("16.00–19.00") && (await segs()) === initial);
-  await shot("mobile-conflict");
-  await tap(await at("Mikko", 13));
-  await click("Määrää Mikko");
+  check("release assigns at that time", (await ev(`${lane("Mikko")}.textContent`)).includes("11–15") && (await openCount()) === 1);
+  await click("Peru");
+  await wait(300);
+  check("undo after tap", (await openCount()) === 2 && (await segs()) === initial);
+  await click("Määrää Sanna");
   await wait(400);
-  check("mobile assign at chosen time", (await ev(`${lane("Mikko")}.textContent`)).includes("11–15") && (await openCount()) === 1);
+  check("suggested-time chip assigns", (await ev(`${lane("Sanna")}.textContent`)).includes("14.30–18.30") && (await openCount()) === 1);
   await viewport(390, 760);
   await ev(`window.scrollTo(0, 500)`);
   await wait(300);

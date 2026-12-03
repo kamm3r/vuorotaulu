@@ -17,7 +17,7 @@ import { countShifts, duration, fitReason, fitsFor, withStart, type Fit } from "
 
 type Attempt = { cleanerId: string; shiftId: string; start: string; conflicts: Shift[] };
 type Preview = { cleanerId: string; start: string; pinned: boolean };
-type LogEntry = { id: number; time: string; shiftId: string; cleanerName: string; text: string };
+type LogEntry = { id: number; time: string; shiftId: string; cleanerName: string; text: string; originalStart: string };
 type Range = { from: number; to: number };
 
 const FIRST_SHIFT = "avoin-ilta";
@@ -70,7 +70,12 @@ export default function App() {
   const hours = Array.from({ length: range.to - range.from + 1 }, (_, i) => range.from + i);
 
   function undo(entry: LogEntry) {
-    setShifts((prev) => unassign(prev, entry.shiftId));
+    // Peruminen palauttaa myös vuoron alkuperäisen ajan, jotta ehdotukset lasketaan taas samasta lähtökohdasta.
+    setShifts((prev) => {
+      const reopened = unassign(prev, entry.shiftId);
+      const back = moveShift(reopened, entry.shiftId, entry.originalStart);
+      return back.ok ? back.shifts : reopened;
+    });
     setLog((prev) => prev.filter((e) => e.id !== entry.id));
     setSelectedId(entry.shiftId);
     setAttempt(null);
@@ -102,6 +107,7 @@ export default function App() {
         shiftId: result.assigned.id,
         cleanerName: cleaner.name,
         text: describe(result.assigned),
+        originalStart: selected.start,
       };
       setToast({ text: `${cleaner.name} määrätty: ${entry.text}.`, undo: entry });
       setLog((prev) => [entry, ...prev]);
@@ -183,9 +189,15 @@ export default function App() {
             <div className="lane lane-axis">
               <div className="who">
                 {selected && (
-                  <span className="axis-target">
-                    {selected.site} · {duration(selected)}
-                  </span>
+                  <>
+                    <span className="axis-target">
+                      {selected.site} · {duration(selected)}
+                    </span>
+                    <span className="axis-hint">
+                      <span className="wide-only">Klikkaa vapaata kohtaa tai ehdotettua aikaa</span>
+                      <span className="narrow-only">Napauta vapaata kohtaa tai ehdotettua aikaa</span>
+                    </span>
+                  </>
                 )}
               </div>
               <div className="track">
@@ -200,7 +212,6 @@ export default function App() {
                   </span>
                 ))}
               </div>
-              <div className="act" />
             </div>
 
             {fits.map((f) => (
@@ -283,8 +294,6 @@ function Lane(props: {
   const { fit, target, range, attempt, freshId, hovered, onHover, onAssign, shifts, preview, onPreview } = props;
   const canPlace = target !== null && fit.kind !== "absent";
   const pressed = useRef(false);
-  // Hylkäyksen jälkeen tarjotaan samaa aikaa, jonka rivi jo näyttää.
-  const free = attempt && fit.kind === "fits" ? fit.start : null;
 
   /** Osoittimen kohta aikajanalla vuoron alkamisajaksi, 15 min tarkkuudella ja työpäivän sisällä. */
   function startAt(e: ReactPointerEvent<HTMLElement>): string | null {
@@ -312,16 +321,7 @@ function Lane(props: {
   const blocked = attempt !== null;
   const hitIds = new Set(attempt?.conflicts.map((c) => c.id));
   const kind = target ? fit.kind : fit.kind === "absent" ? "absent" : "idle";
-  // Kosketuksella valittu aika korvaa rivin ehdotuksen; painike määrää siihen.
-  const pinned = preview?.pinned ? preview.start : null;
-  const chosen = pinned ?? (fit.kind === "fits" ? fit.start : null);
-  const why = !target
-    ? fit.kind === "absent"
-      ? fit.reason
-      : countShifts(own.length)
-    : pinned
-      ? `${previewClash ? "Päällekkäin" : "Valittu"} klo ${formatRange(withStart(target, pinned))}`
-      : fitReason(fit, target);
+  const why = !target ? (fit.kind === "absent" ? fit.reason : countShifts(own.length)) : fitReason(fit, target);
 
   return (
     <div
@@ -334,7 +334,20 @@ function Lane(props: {
       <div className="who">
         <span className="who-text">
           <span className="who-name">{cleaner.name}</span>
-          <span className={`who-why${pinned ? (previewClash ? " is-clash" : " is-chosen") : ""}`}>{why}</span>
+          {target && fit.kind === "fits" ? (
+            // Ehdotettu aika on myös painike: yksi napautus määrää, ja näppäimistöllä tämä on reitti määräykseen.
+            <button
+              type="button"
+              className="who-why why-btn"
+              onClick={() => onAssign(cleaner, fit.start)}
+              aria-label={`Määrää ${cleaner.name}: ${describe(withStart(target, fit.start))}`}
+            >
+              <Plus />
+              {why}
+            </button>
+          ) : (
+            <span className="who-why">{why}</span>
+          )}
         </span>
       </div>
 
@@ -356,19 +369,19 @@ function Lane(props: {
             onPreview({ cleanerId: fit.cleaner.id, start, pinned: e.pointerType !== "mouse" });
         }}
         onPointerCancel={() => {
+          // Pystyvieritys keskeyttää kosketuksen: mitään ei määrätä.
           pressed.current = false;
+          if (preview?.pinned) onPreview(null);
         }}
         onPointerLeave={(e) => {
           if (e.pointerType === "mouse" && preview && !preview.pinned) onPreview(null);
         }}
         onPointerUp={(e) => {
           if (!canPlace) return;
-          const start = startAt(e);
-          if (!start) return;
-          if (e.pointerType === "mouse") return onAssign(fit.cleaner, start);
-          // Kosketus: napautus valitsee ajan, rivin painike vahvistaa sen.
           pressed.current = false;
-          onPreview({ cleanerId: fit.cleaner.id, start, pinned: true });
+          const start = startAt(e);
+          // Klikkaus tai napautus määrää siihen kohtaan. Varattu kohta hylätään, ja onnistuneen voi perua.
+          if (start) onAssign(fit.cleaner, start);
         }}
       >
         {own.map((s) => {
@@ -393,23 +406,10 @@ function Lane(props: {
           <span className={`ghost${previewClash ? " is-clash" : ""}`} style={place(previewShift, range) ?? undefined}>
             <span className="wide-only">{formatRange(previewShift)}</span>
             <span className="narrow-only">{shortRange(previewShift)}</span>
-            <span className="ghost-note">{previewClash ? "Päällekkäin" : pinned ? "Valittu" : "Klikkaa"}</span>
+            <span className="ghost-note">{previewClash ? "Päällekkäin" : preview?.pinned ? "Päästä irti" : "Klikkaa"}</span>
           </span>
         )}
         {fit.kind === "absent" && <span className="absent-fill" aria-hidden="true" />}
-      </div>
-
-      <div className="act">
-        {target && chosen && (
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => onAssign(cleaner, chosen)}
-            aria-label={`Määrää ${cleaner.name}: ${describe(withStart(target, chosen))}`}
-          >
-            Määrää
-          </button>
-        )}
       </div>
 
       {attempt && target && (
@@ -420,19 +420,17 @@ function Lane(props: {
             <span className="sr-only"> ({attempt.conflicts.map((c) => c.site).join(", ")})</span>. Aikataulu pysyi
             ennallaan.
           </span>
-          {free && (
-            <button
-              type="button"
-              className="btn btn-primary btn-small"
-              onClick={() => onAssign(cleaner, free)}
-              aria-label={`Määrää ${cleaner.name}: ${describe(withStart(target, free))}`}
-            >
-              Määrää klo {formatRange(withStart(target, free))}
-            </button>
-          )}
         </div>
       )}
     </div>
+  );
+}
+
+function Plus() {
+  return (
+    <svg className="ico" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
   );
 }
 
