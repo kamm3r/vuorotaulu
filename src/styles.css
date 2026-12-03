@@ -181,6 +181,8 @@ h1 {
 .ticket.is-selected,
 .ticket.is-selected:hover { border-color: var(--action); background: #eef3fd; }
 .ticket.is-selected .ticket-len { color: var(--action); }
+/* Näppäimistön kohdistus pehmeänä hehkuna, ettei valitun kortin reuna näytä tuplalta */
+.ticket:focus-visible { outline: none; box-shadow: 0 0 0 4px rgb(28 86 207 / 0.28); }
 .ticket.is-filled { background: var(--sunk); border-style: dashed; }
 .ticket-time { font-weight: 700; }
 .ticket-site { font-size: 14px; color: var(--muted); }
