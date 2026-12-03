@@ -1,0 +1,530 @@
+/* Vuorotaulu: siivousesimiehen aamu. Sininen on toiminta ja valinta, vihreä
+   vapaa aika ja onnistunut määräys, punainen päällekkäisyys. Väri ei ole koskaan ainoa vihje: tila kerrotaan
+   myös tekstillä ja kuviolla. */
+
+:root {
+  color-scheme: light;
+  --bg: #e9eeec;
+  --surface: #ffffff;
+  --sunk: #f3f6f5;
+  --ink: #1d2a2c;
+  --muted: #56666a;
+  --line: #d2dbd8;
+  --line-strong: #b5c2be;
+  --action: #1c56cf;
+  --action-hover: #1647ad;
+  --ok: #23774a;
+  --ok-soft: #dcefe3;
+  --clash: #bb2f26;
+  --clash-soft: #f8dcd8;
+
+  --display: "Bricolage Grotesque Variable", "Schibsted Grotesk Variable", system-ui, sans-serif;
+  --text: "Schibsted Grotesk Variable", system-ui, sans-serif;
+
+  --r-sm: 5px;
+  --r-md: 8px;
+  --r-lg: 14px;
+
+  --gutter: clamp(16px, 4vw, 40px);
+  --who: 300px;
+  --act: 150px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+.ticket-time, .hour, .log-time { font-variant-numeric: tabular-nums; }
+
+h1, h2, p, figure, blockquote, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+
+button { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ico { width: 1em; height: 1em; flex: none; }
+.narrow-only { display: none; }
+
+/* ---------- Painikkeet: yksi pari ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-md);
+  border: 1.5px solid transparent;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(1px); }
+
+.btn-primary {
+  background: var(--action);
+  color: #fff;
+  box-shadow: 0 1px 0 rgb(13 40 98 / 0.35);
+}
+.btn-primary:hover { background: var(--action-hover); }
+
+.btn-quiet {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.btn-quiet:hover { border-color: var(--ink); }
+
+/* ---------- Yläpalkki ---------- */
+
+.top { background: var(--ink); color: #e8efed; }
+.top-inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 8px var(--gutter);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.brand-name { font-family: var(--display); font-weight: 700; font-size: 18px; }
+.top-date { color: #a9b8b5; font-size: 14px; margin-right: auto; }
+.demo-flag {
+  font-size: 12px;
+  font-weight: 600;
+  color: #c9d6d3;
+  border: 1px solid #4b5c5f;
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+.top .btn-quiet {
+  background: transparent;
+  color: #e8efed;
+  border-color: #4b5c5f;
+  min-height: 38px;
+}
+.top .btn-quiet:hover { border-color: #e8efed; }
+
+/* ---------- Sivu ---------- */
+
+.page {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 28px var(--gutter) 96px;
+  display: grid;
+  gap: 24px;
+}
+
+/* ---------- Tilanne ---------- */
+
+.brief {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "title tickets" "cause tickets";
+  align-items: center;
+  column-gap: 32px;
+}
+h1 {
+  grid-area: title;
+  font-family: var(--display);
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  font-weight: 750;
+}
+.cause { grid-area: cause; color: var(--muted); font-size: 14px; margin-top: 2px; }
+
+.tickets {
+  grid-area: tickets;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.ticket {
+  position: relative;
+  display: grid;
+  min-height: 52px;
+  align-content: center;
+  text-align: left;
+  padding: 6px 14px 6px 22px;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  overflow: hidden;
+  line-height: 1.25;
+}
+.ticket::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 8px; }
+.ticket.is-open { cursor: pointer; transition: transform 120ms ease, border-color 120ms ease; }
+.ticket.is-open::before { background: var(--line-strong); }
+.ticket.is-selected::before { background: var(--action); }
+.ticket.is-open:hover { transform: translateY(-1px); border-color: var(--line-strong); }
+.ticket.is-selected { border-color: var(--action); box-shadow: 0 0 0 2px var(--action); }
+.ticket.is-filled { background: var(--sunk); }
+.ticket.is-filled::before { background: var(--ok); }
+.ticket-time { font-weight: 700; }
+.ticket-site { font-size: 14px; color: var(--muted); }
+.ticket.is-open .ticket-site { font-size: 15px; font-weight: 700; color: var(--ink); }
+.ticket-len { font-size: 14px; color: var(--muted); }
+.ticket-state { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--ok); font-weight: 600; }
+.ticket.is-filled .ticket-time { color: var(--muted); }
+
+/* ---------- Taulu ---------- */
+
+.board {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 0 0 8px;
+  overflow: clip;
+}
+h2 {
+  font-family: var(--display);
+  font-size: 22px;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}
+
+.lane {
+  display: grid;
+  grid-template-columns: var(--who) minmax(0, 1fr) var(--act);
+  align-items: center;
+  border-top: 1px solid var(--line);
+  min-height: 72px;
+  transition: background-color 120ms ease;
+}
+.lane.is-hover:not(.lane-axis) { background: var(--sunk); }
+.lane-axis { border-top: 0; min-height: 34px; }
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 20px;
+  min-width: 0;
+}
+.who-text { display: grid; min-width: 0; flex: 1; }
+.who-name { font-weight: 600; }
+.who-why { font-size: 13px; color: var(--muted); }
+.is-full .who-why { color: var(--muted); }
+.is-fits .who-why { color: var(--ok); }
+.who-why.is-chosen { color: var(--ok); font-weight: 600; }
+.who-why.is-clash { color: var(--clash); font-weight: 600; }
+.axis-target { display: none; }
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 8px 3px 6px;
+  border-radius: 999px;
+  flex: none;
+  align-self: flex-start;
+  margin-top: 2px;
+}
+.status-fits { background: var(--ok-soft); color: var(--ok); }
+.status-full { background: #e6eae9; color: var(--muted); }
+.status-absent { background: #e6eae9; color: var(--muted); }
+
+.track {
+  position: relative;
+  touch-action: pan-y;
+  height: 52px;
+  margin: 0 4px;
+  background-image: linear-gradient(to right, var(--line) 1px, transparent 1px);
+  background-size: calc(100% / var(--hours, 18)) 100%;
+}
+.lane-axis .track { height: 34px; background: none; }
+.act { padding: 0 20px 0 12px; display: flex; justify-content: flex-end; }
+
+.hour {
+  position: absolute;
+  bottom: 6px;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: var(--muted);
+}
+.hour:first-of-type { transform: none; }
+
+
+/* Vuoron voi sijoittaa klikkaamalla siivoojan aikajanaa */
+.track.is-placeable { cursor: pointer; }
+.track.is-placeable:hover { background-color: rgb(28 86 207 / 0.03); }
+
+.blk {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  padding: 4px 8px;
+  border-radius: var(--r-sm);
+  background: #dbe4e1;
+  border: 1px solid #c3d0cc;
+  overflow: hidden;
+  display: grid;
+  align-content: center;
+  line-height: 1.2;
+  min-width: 0;
+}
+.blk-time { font-size: 12px; font-weight: 650; white-space: nowrap; }
+.blk-site { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.blk.is-hit {
+  background: var(--clash-soft);
+  box-shadow: inset 0 0 0 1px var(--clash);
+  animation: nudge 360ms ease;
+}
+.blk.is-new {
+  background: var(--ok-soft);
+  border: 2px solid var(--ok);
+  animation: settle 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: left center;
+}
+.blk.is-new .blk-site { color: #1b5c39; }
+
+
+.ghost {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  z-index: 3;
+  border: 2px dashed var(--ok);
+  border-radius: var(--r-sm);
+  background: rgb(220 239 227 / 0.92);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  line-height: 1.15;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ok);
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ghost.is-clash {
+  border-color: var(--clash);
+  background: rgb(248 220 216 / 0.92);
+  color: var(--clash);
+}
+.ghost-note { font-weight: 500; font-size: 11px; }
+
+.absent-fill {
+  position: absolute;
+  inset: 8px 0;
+  background: repeating-linear-gradient(-45deg, #e3e8e7 0 2px, transparent 2px 9px);
+  border-radius: var(--r-sm);
+}
+.lane.is-absent .who-name { opacity: 0.6; }
+
+.refusal {
+  grid-column: 1 / -1;
+  margin: 0 20px 14px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--clash-soft);
+  border-left: 4px solid var(--clash);
+  color: #6e1a14;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.refusal strong { color: var(--clash); }
+.lane.is-blocked { background: #fdf3f2; }
+
+
+/* ---------- Muutokset ---------- */
+
+.log {
+  justify-self: start;
+  width: min(100%, 720px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.log summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.log summary::-webkit-details-marker { display: none; }
+.log summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 120ms ease;
+}
+.log[open] summary::before { transform: rotate(45deg); }
+.log ol { border-top: 1px solid var(--line); padding: 4px 0; }
+.log li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px 6px 16px;
+  font-size: 14px;
+}
+.log-time { color: var(--muted); }
+.log-text { flex: 1; min-width: 0; }
+.btn-small { min-height: 36px; padding: 0 12px; font-size: 14px; }
+
+/* ---------- Ilmoitus ---------- */
+
+.toast-slot {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 32px));
+  z-index: 10;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px 10px 16px;
+  border-radius: var(--r-md);
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 10px 30px rgb(29 42 44 / 0.25);
+  animation: rise 260ms ease;
+}
+.toast .ico { color: #8fe0b0; }
+.toast span { flex: 1; }
+.toast-undo {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: #9cc0ff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.toast-undo:hover { background: rgb(255 255 255 / 0.08); }
+.toast-close {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+  border-radius: var(--r-sm);
+}
+
+/* ---------- Liike ---------- */
+
+[data-enter] { animation: enter 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+[data-enter] .ticket { animation: enter 520ms 120ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+@keyframes settle { from { transform: scaleX(0.2); opacity: 0.3; } }
+@keyframes nudge {
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- Kapeat näytöt ---------- */
+
+@media (max-width: 1080px) {
+  :root { --who: 250px; --act: 140px; }
+  .brief { grid-template-columns: 1fr; grid-template-areas: "title" "cause" "tickets"; }
+  .tickets { justify-content: flex-start; margin-top: 12px; }
+}
+
+@media (max-width: 760px) {
+  .wide-only { display: none; }
+  .narrow-only { display: inline; }
+  .top-inner { gap: 10px; }
+  .top-date { display: none; }
+  .brand-name { margin-right: auto; }
+  .page { padding-top: 18px; gap: 16px; }
+  h1 { font-size: 24px; }
+
+  /* Kaksi vuoroa vierekkäin: valinta näkyy ilman vierittämistä */
+  .tickets { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+  .ticket { width: 100%; height: 100%; padding: 8px 10px 8px 18px; }
+  .ticket::before { width: 6px; }
+  .ticket.is-open .ticket-site { font-size: 14px; }
+
+  .lane {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "who act" "track track";
+    padding: 12px 14px;
+    row-gap: 8px;
+    min-height: 0;
+  }
+  .lane:not(:has(.act .btn)) { grid-template-areas: "who who" "track track"; }
+  .who { grid-area: who; padding: 0; }
+  .track { grid-area: track; margin: 0; height: 52px; }
+  .act { grid-area: act; padding: 0; align-self: center; }
+  .act .btn { padding: 0 14px; }
+  .refusal { margin: 4px 0 0; padding: 10px 12px; }
+  .refusal .btn { width: 100%; }
+
+  /* Aika-akseli ja täytettävä vuoro pysyvät näkyvissä vieritettäessä */
+  .lane-axis {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    grid-template-areas: "who" "track";
+    grid-template-columns: 1fr;
+    row-gap: 2px;
+    padding: 8px 14px 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .lane-axis .act { display: none; }
+  .lane-axis .track { height: 24px; }
+  .lane-axis + .lane { border-top: 0; }
+  .axis-target { display: block; font-size: 13px; font-weight: 700; }
+  .hour { bottom: 4px; }
+  .hour.is-minor { display: none; }
+
+  .blk, .ghost { top: 6px; bottom: 6px; padding: 2px 4px; }
+  .absent-fill { inset: 6px 0; }
+  .blk-site { display: none; }
+  .blk-time { font-size: 12px; text-align: center; }
+  .ghost-note { font-size: 10px; }
+  .toast-slot { bottom: 12px; }
+  .toast { font-size: 14px; }
+}
