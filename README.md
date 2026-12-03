@@ -34,6 +34,15 @@ Demossa esimies voi:
 - **Ristiriita:** klikkaa Mikon rivillä klo 16–19 kirjastovuoron kohtaa. Määräys hylätään, kirjastovuoro korostuu punaisena ja aikataulu säilyy ennallaan.
 - *Aino* on sairaana, joten hänen riviään ei voi valita.
 
+## Tehtävänannon vaatimukset
+
+| Vaatimus | Toteutus |
+|---|---|
+| Vähintään yksi toimiva työnkulku | Sairauspoissaolon jättämän vuoron täyttäminen: vuoron valinta, siivoojan määrääminen vapaaseen aikaan, aikataulun päivitys ja peruminen. |
+| Siihen liittyvän poikkeustilanteen käsittely | Päällekkäinen määräys hylätään: estävä vuoro nimetään ja korostetaan, ja aikataulu säilyy ennallaan. Poissa olevaa siivoojaa ei voi valita. |
+| Kuvitteelliset esimerkkitiedot | `src/seed.ts`: viisi keksittyä siivoojaa ja kohdetta sekä aamun sairausilmoitus. Molemmat tilanteet voi kokeilla heti, ja *Palauta alkutilanne* palauttaa lähtötilan. |
+| Erillinen demoympäristö | Itsenäinen selainsovellus ilman taustapalvelua, kirjautumista tai verkkopyyntöjä. Ei oikeita henkilötietoja, luottamuksellista aineistoa eikä yhteyksiä yritysjärjestelmiin. Tila on vain selaimen muistissa. |
+
 ## Suunnitteluvalinnat
 
 - **Säännöt erillään käyttöliittymästä.** `src/schedule.ts` sisältää puhtaat funktiot (`assignCleaner`, `findConflicts`, `overlaps`). Ne eivät muuta syötettä vaan palauttavat uuden vuorolistan tai syyn, miksi määräys hylättiin. Tämän ansiosta hylätty määräys ei voi vahingossa muuttaa aikataulua, ja säännöt voi testata ilman selainta.
